@@ -81,7 +81,12 @@ func main() {
 		Route:     apiroute.NewHandler(routeService),
 		Inspector: apiinspector.NewHandler(bridge),
 		Report:    apireport.NewHandler(reportService),
-		Superset:  apisuperset.NewHandler(superset.NewClient(supersetConfig, logger), guestDescriptor, apisuperset.DashboardsFromEnv(), logger),
+		Superset: apisuperset.NewHandler(
+			superset.NewClient(supersetConfig, logger),
+			guestDescriptor,
+			apisuperset.DashboardsFromEnv(),
+			getEnv("SUPERSET_URL", "http://localhost:8088"),
+			logger),
 	}
 
 	srv := mygin.NewServer(mygin.ConfigFromEnv(handlers))

@@ -15,18 +15,20 @@ type Dashboard struct {
 }
 
 type Handler struct {
-	client     *superset.Client
-	logger     *zap.Logger
-	guest      superset.GuestDescriptor
-	dashboards []Dashboard
+	client      *superset.Client
+	guest       superset.GuestDescriptor
+	dashboards  []Dashboard
+	supersetUrl string
+	logger      *zap.Logger
 }
 
-func NewHandler(client *superset.Client, guestDescriptor superset.GuestDescriptor, dashboards []Dashboard, logger *zap.Logger) *Handler {
+func NewHandler(client *superset.Client, guestDescriptor superset.GuestDescriptor, dashboards []Dashboard, supersetUrl string, logger *zap.Logger) *Handler {
 	return &Handler{
-		client:     client,
-		guest:      guestDescriptor,
-		logger:     logger,
-		dashboards: dashboards,
+		client:      client,
+		guest:       guestDescriptor,
+		dashboards:  dashboards,
+		supersetUrl: supersetUrl,
+		logger:      logger,
 	}
 }
 
@@ -50,5 +52,5 @@ func (h *Handler) GuestToken(c *gin.Context) {
 }
 
 func (h *Handler) Dashboards(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"dashboards": h.dashboards})
+	c.JSON(http.StatusOK, gin.H{"dashboards": h.dashboards, "superset_url": h.supersetUrl})
 }

@@ -6,8 +6,6 @@ const DASHBOARDS_ENDPOINT = `${API_BASE}/superset/dashboards`;
 
 const GUEST_TOKEN_ENDPOINT = `${API_BASE}/superset/guest-token`;
 
-const SUPERSET_DOMAIN = window.__SUPERSET_DOMAIN__ || 'http://localhost:8088';
-
 let currentDashboardId = null;
 let embeddedDashboard  = null;
 
@@ -47,7 +45,7 @@ async function fetchGuestToken(dashboardId) {
   return token;
 }
 
-async function embedDashboard(dashboardId) {
+async function embedDashboard(dashboardId, supersetUrl) {
   hideError();
   showPlaceholder();
 
@@ -71,7 +69,7 @@ async function embedDashboard(dashboardId) {
   try {
     embeddedDashboard = await sdk.embedDashboard({
       id:           dashboardId,
-      supersetDomain: SUPERSET_DOMAIN,
+      supersetDomain: supersetUrl,
       mountPoint:   embedEl,
       fetchGuestToken: () => fetchGuestToken(dashboardId),
       dashboardUiConfig: {
@@ -90,7 +88,7 @@ async function embedDashboard(dashboardId) {
   }
 }
 
-function buildTabs(dashboards) {
+function buildTabs(dashboards, supersetUrl) {
   tabsEl.innerHTML = '';
 
   dashboards.forEach((dash, idx) => {
@@ -112,7 +110,7 @@ function buildTabs(dashboards) {
       btn.classList.add('tab--active');
       btn.setAttribute('aria-selected', 'true');
 
-      embedDashboard(btn.dataset.id);
+      embedDashboard(btn.dataset.id, supersetUrl);
     });
 
     tabsEl.appendChild(btn);
@@ -139,9 +137,9 @@ async function init() {
     hidePlaceholder();
     return;
   }
-
-  buildTabs(dashboards.dashboards);
-  embedDashboard(dashboards.dashboards[0].id);
+  console.log(dashboards)
+  buildTabs(dashboards.dashboards, dashboards.superset_url);
+  embedDashboard(dashboards.dashboards[0].id, dashboards.superset_url);
 }
 
 document.addEventListener('DOMContentLoaded', init);

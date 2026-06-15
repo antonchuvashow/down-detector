@@ -93,7 +93,7 @@ services:
       - ch_net
 
   down-detector:
-    image: local/down-detector:latest
+    image: ghcr.io/antonchuvashow/down-detector:latest
     restart: unless-stopped
     ports:
       - "${SERVER_PORT:-5436}:5436"
@@ -135,6 +135,7 @@ services:
       SUPERSET_GUEST_FIRSTNAME: "${SUPERSET_GUEST_FIRSTNAME:-guest}"
       SUPERSET_GUEST_LASTNAME: "${SUPERSET_GUEST_LASTNAME:-guest}"
       SUPERSET_DASHBOARDS: "${SUPERSET_DASHBOARDS}"
+      SUPERSET_URL: "${SUPERSET_URL}"
 
       SUPERSET_BASE_URL: http://superset:8088
       SUPERSET_ADMIN_USER: "${SUPERSET_ADMIN_USER}"

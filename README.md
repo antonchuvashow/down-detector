@@ -73,3 +73,4 @@ docker compose up -d down-detector
 - [ ] Default values handling inside configs 
 - [x] Loading configs from envs
 - [ ] Delete Inspectors after route deletion
+- [ ] Add viper or another config lib
