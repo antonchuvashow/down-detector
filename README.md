@@ -27,7 +27,6 @@ docker compose up -d down-detector
 | `SERVER_PORT` | `5436` | HTTP server port. |
 | `GIN_MODE` | `test` | Gin mode. |
 | `SCHEDULER_CRON` | `*/10 * * * * *` | Inspector scheduler cron expression with seconds. |
-| `REPORT_SUBMITTER_SOURCE` | `inspector` | Source written to generated reports. |
 | `REPORT_SUBMITTER_LATITUDE` | `55.160023` | Latitude written to generated reports. |
 | `REPORT_SUBMITTER_LONGITUDE` | `61.401998` | Longitude written to generated reports. |
 | `REPORT_SUBMITTER_IP` | empty | IP written to generated reports. |
@@ -38,9 +37,7 @@ docker compose up -d down-detector
 | `SUPERSET_GUEST_USERNAME` | `guest` | Guest username for embedded dashboard tokens. |
 | `SUPERSET_GUEST_FIRSTNAME` | `guest` | Guest first name for embedded dashboard tokens. |
 | `SUPERSET_GUEST_LASTNAME` | `guest` | Guest last name for embedded dashboard tokens. |
-| `SUPERSET_DASHBOARDS` | empty | Comma-separated dashboards in `name:id` format. Overrides `SUPERSET_DASHBOARD_NAME` and `SUPERSET_DASHBOARD_ID`. |
-| `SUPERSET_DASHBOARD_NAME` | `Main` | Default dashboard display name. |
-| `SUPERSET_DASHBOARD_ID` | `8f9771f2-2c8a-4e7e-8f10-a5ecd7d39255` | Default dashboard ID. |
+| `SUPERSET_DASHBOARDS` | empty | Comma-separated dashboards in `name:id` format. |
 
 ### Docker compose and Superset
 

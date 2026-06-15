@@ -36,19 +36,16 @@ services:
         hard: 262144
     networks:
       - ch_net
-    labels:
-      com.project.service: "clickhouse"
-      com.project.env: "${COMPOSE_ENV:-local}"
 
   detector-postgres:
     image: postgres:15-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-detector}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-detector}
-      POSTGRES_DB: ${POSTGRES_DB:-detector}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - detector-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -59,10 +56,8 @@ services:
     networks:
       - ch_net
 
-  postgres-migrate:
+  detector-postgres-migrate:
     image: migrate/migrate:v4.17.0
-    profiles:
-      - tools
     volumes:
       - ./migrations/postgres:/migrations:ro
     command:
@@ -70,7 +65,7 @@ services:
         "-path",
         "/migrations",
         "-database",
-        "postgres://${POSTGRES_USER:-detector}:${POSTGRES_PASSWORD:-detector}@detector-postgres:5432/${POSTGRES_DB:-detector}?sslmode=disable",
+        "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@detector-postgres:5432/${POSTGRES_DB}?sslmode=disable",
         "up"
       ]
     depends_on:
@@ -78,13 +73,9 @@ services:
         condition: service_healthy
     networks:
       - ch_net
-    labels:
-      com.project.service: "postgres-migrate"
 
   clickhouse-migrate:
     image: migrate/migrate:v4.17.0
-    profiles:
-      - tools
     volumes:
       - ./migrations/clickhouse:/migrations:ro
     command:
@@ -100,17 +91,14 @@ services:
         condition: service_healthy
     networks:
       - ch_net
-    labels:
-      com.project.service: "clickhouse-migrate"
 
   down-detector:
-    build:
-      context: .
-      dockerfile: Dockerfile
     image: local/down-detector:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${SERVER_PORT:-5436}:5436"
+      - "${SERVER_PORT:-5436}:5436"
+    profiles:
+      - init
     depends_on:
       detector-postgres:
         condition: service_healthy
@@ -118,11 +106,15 @@ services:
         condition: service_healthy
       superset:
         condition: service_healthy
+      detector-postgres-migrate:
+        condition: service_completed_successfully
+      clickhouse-migrate:
+        condition: service_completed_successfully
     environment:
       POSTGRES_ADDR: detector-postgres:5432
-      POSTGRES_DB: ${POSTGRES_DB:-detector}
-      POSTGRES_USER: ${POSTGRES_USER:-detector}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-detector}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_SSL_MODE: disable
 
       CLICKHOUSE_ADDR: clickhouse:9000
@@ -134,21 +126,20 @@ services:
       GIN_MODE: ${GIN_MODE:-release}
       SCHEDULER_CRON: "${SCHEDULER_CRON:-*/10 * * * * *}"
 
-      REPORT_SUBMITTER_SOURCE: ${REPORT_SUBMITTER_SOURCE:-inspector}
       REPORT_SUBMITTER_LATITUDE: "${REPORT_SUBMITTER_LATITUDE:-55.160023}"
       REPORT_SUBMITTER_LONGITUDE: "${REPORT_SUBMITTER_LONGITUDE:-61.401998}"
-      REPORT_SUBMITTER_IP: "${REPORT_SUBMITTER_IP:-}"
-      REPORT_SUBMITTER_PLATFORM: ${REPORT_SUBMITTER_PLATFORM:-ios}
+      REPORT_SUBMITTER_IP: "${REPORT_SUBMITTER_IP:-10.0.0.1}"
+      REPORT_SUBMITTER_PLATFORM: "${REPORT_SUBMITTER_PLATFORM:-linux}"
+
+      SUPERSET_GUEST_USERNAME: "${SUPERSET_GUEST_USERNAME:-guest}"
+      SUPERSET_GUEST_FIRSTNAME: "${SUPERSET_GUEST_FIRSTNAME:-guest}"
+      SUPERSET_GUEST_LASTNAME: "${SUPERSET_GUEST_LASTNAME:-guest}"
+      SUPERSET_DASHBOARDS: "${SUPERSET_DASHBOARDS}"
 
       SUPERSET_BASE_URL: http://superset:8088
-      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:-admin}
-      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-admin}
-      SUPERSET_GUEST_USERNAME: ${SUPERSET_GUEST_USERNAME:-guest}
-      SUPERSET_GUEST_FIRSTNAME: ${SUPERSET_GUEST_FIRSTNAME:-guest}
-      SUPERSET_GUEST_LASTNAME: ${SUPERSET_GUEST_LASTNAME:-guest}
-      SUPERSET_DASHBOARDS: "${SUPERSET_DASHBOARDS:-}"
-      SUPERSET_DASHBOARD_NAME: ${SUPERSET_DASHBOARD_NAME:-Main}
-      SUPERSET_DASHBOARD_ID: ${SUPERSET_DASHBOARD_ID:-8f9771f2-2c8a-4e7e-8f10-a5ecd7d39255}
+      SUPERSET_ADMIN_USER: "${SUPERSET_ADMIN_USER}"
+      SUPERSET_ADMIN_PASSWORD: "${SUPERSET_ADMIN_PASSWORD}"
+
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:5436/ping >/dev/null"]
       interval: 10s
@@ -157,16 +148,14 @@ services:
       start_period: 10s
     networks:
       - ch_net
-    labels:
-      com.project.service: "down-detector"
 
   superset-postgres:
     image: postgres:15-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: superset
-      POSTGRES_PASSWORD: superset
       POSTGRES_DB: superset
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: "${SUPERSET_POSTGRES_PASSWORD}"
     volumes:
       - superset-db:/var/lib/postgresql/data
     healthcheck:
@@ -195,7 +184,6 @@ services:
     build:
       context: ./superset
       dockerfile: Dockerfile
-    image: local/superset-clickhouse:latest
     profiles:
       - init
     restart: "no"
@@ -228,15 +216,16 @@ services:
       SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
 
-      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:superset@superset-postgres:5432/superset
+      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:${SUPERSET_POSTGRES_PASSWORD}@superset-postgres:5432/superset
 
       REDIS_HOST: superset-redis
       REDIS_PORT: "6379"
       CACHE_REDIS_DB: "1"
       RATELIMIT_STORAGE_URI: redis://superset-redis:6379/4
 
-      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:-admin}
-      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-admin}
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD}
+
       SUPERSET_ADMIN_FIRST_NAME: ${SUPERSET_ADMIN_FIRST_NAME:-Admin}
       SUPERSET_ADMIN_LAST_NAME: ${SUPERSET_ADMIN_LAST_NAME:-User}
       SUPERSET_ADMIN_EMAIL: ${SUPERSET_ADMIN_EMAIL:-admin@example.com}
@@ -250,10 +239,9 @@ services:
     build:
       context: ./superset
       dockerfile: Dockerfile
-    image: local/superset-clickhouse:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8088:8088"
+      - "8088:8088"
     depends_on:
       clickhouse:
         condition: service_healthy
@@ -261,12 +249,14 @@ services:
         condition: service_healthy
       superset-redis:
         condition: service_healthy
+      superset-init:
+        condition: service_completed_successfully
     environment:
       SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
       CORS_OPTIONS_ORIGINS: ${CORS_OPTIONS_ORIGINS}
 
-      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:superset@superset-postgres:5432/superset
+      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:${SUPERSET_POSTGRES_PASSWORD}@superset-postgres:5432/superset
 
       REDIS_HOST: superset-redis
       REDIS_PORT: "6379"
@@ -283,32 +273,9 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
-    labels:
-      com.project.service: "superset"
-
-  chouse-ui:
-    image: ghcr.io/daun-gatal/chouse-ui:latest
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:5521:5521"
-    environment:
-      NODE_ENV: production
-      JWT_SECRET: ${JWT_SECRET}
-      RBAC_ENCRYPTION_KEY: ${RBAC_ENCRYPTION_KEY}
-      RBAC_ENCRYPTION_SALT: ${RBAC_ENCRYPTION_SALT}
-    volumes:
-      - chouse-ui-data:/app/data
-    depends_on:
-      clickhouse:
-        condition: service_healthy
-    networks:
-      - ch_net
-    labels:
-      com.project.service: "chouse-ui"
 
 volumes:
   clickhouse-data:
-  chouse-ui-data:
   superset-db:
   superset-redis:
   superset-home:

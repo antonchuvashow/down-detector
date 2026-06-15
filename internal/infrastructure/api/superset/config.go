@@ -7,16 +7,7 @@ import (
 
 func DashboardsFromEnv() []Dashboard {
 	rawDashboards := os.Getenv("SUPERSET_DASHBOARDS")
-	if rawDashboards != "" {
-		return parseDashboards(rawDashboards)
-	}
-
-	return []Dashboard{
-		{
-			Name: getEnv("SUPERSET_DASHBOARD_NAME", "Main"),
-			ID:   getEnv("SUPERSET_DASHBOARD_ID", "8f9771f2-2c8a-4e7e-8f10-a5ecd7d39255"),
-		},
-	}
+	return parseDashboards(rawDashboards)
 }
 
 func parseDashboards(rawDashboards string) []Dashboard {

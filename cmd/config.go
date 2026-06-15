@@ -12,10 +12,10 @@ import (
 
 func reportSubmitterDescriptorFromEnv() report.Descriptor {
 	return report.Descriptor{
-		Source:    report.SourceType(getEnv("REPORT_SUBMITTER_SOURCE", string(report.SourceTypeInspector))),
+		Source:    report.SourceTypeInspector,
 		Latitude:  getEnvFloat("REPORT_SUBMITTER_LATITUDE", 55.160023),
 		Longitude: getEnvFloat("REPORT_SUBMITTER_LONGITUDE", 61.401998),
-		IP:        net.ParseIP(getEnv("REPORT_SUBMITTER_IP", "")),
+		IP:        net.ParseIP(getEnv("REPORT_SUBMITTER_IP", "10.0.0.1")),
 		Platform:  report.PlatformType(getEnv("REPORT_SUBMITTER_PLATFORM", string(report.PlatformTypeIOS))),
 	}
 }
