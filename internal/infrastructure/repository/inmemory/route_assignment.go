@@ -1,6 +1,8 @@
 package inmemory
 
 import (
+	"context"
+
 	"detector/internal/inspector/application"
 	"detector/internal/inspector/application/dto"
 	"detector/internal/route/domain"
@@ -16,12 +18,12 @@ func NewRouteAssignmentRepository() *RouteAssignmentRepository {
 	}
 }
 
-func (r *RouteAssignmentRepository) Save(routeAssignment inspectordto.RouteAssignment) error {
+func (r *RouteAssignmentRepository) Save(_ context.Context, routeAssignment inspectordto.RouteAssignment) error {
 	r.routeAssignments[routeAssignment.RouteID] = routeAssignment
 	return nil
 }
 
-func (r *RouteAssignmentRepository) Get(routeID route.ID) (*inspectordto.RouteAssignment, error) {
+func (r *RouteAssignmentRepository) Get(_ context.Context, routeID route.ID) (*inspectordto.RouteAssignment, error) {
 	routeAssignment, exists := r.routeAssignments[routeID]
 	if !exists {
 		return nil, &inspectorapp.ErrNotFound{RouteID: routeID}
@@ -29,8 +31,8 @@ func (r *RouteAssignmentRepository) Get(routeID route.ID) (*inspectordto.RouteAs
 	return &routeAssignment, nil
 }
 
-func (r *RouteAssignmentRepository) Delete(routeID route.ID) error {
-	_, err := r.Get(routeID)
+func (r *RouteAssignmentRepository) Delete(ctx context.Context, routeID route.ID) error {
+	_, err := r.Get(ctx, routeID)
 	if err != nil {
 		return err
 	}

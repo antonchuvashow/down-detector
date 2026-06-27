@@ -1,6 +1,7 @@
 package inspectorapp
 
 import (
+	"context"
 	"fmt"
 
 	"detector/internal/inspector/application/dto"
@@ -20,7 +21,7 @@ func NewRouteInspectorBridge(factoryRegistry *inspector.FactoryRegistry, reposit
 	}
 }
 
-func (b *RouteInspectorBridge) Register(routeID route.ID, instance inspector.Inspector) error {
+func (b *RouteInspectorBridge) Register(ctx context.Context, routeID route.ID, instance inspector.Inspector) error {
 	// TODO: Check if route exists, if not - return error
 
 	factoryKey, err := b.factoryRegistry.Find(instance)
@@ -43,7 +44,7 @@ func (b *RouteInspectorBridge) Register(routeID route.ID, instance inspector.Ins
 		SerializedConfig: serializedConfig,
 	}
 
-	err = b.repo.Save(assignment)
+	err = b.repo.Save(ctx, assignment)
 	if err != nil {
 		return fmt.Errorf("route inspector bridge: failed to save route assignment: %w", err)
 	}
@@ -51,8 +52,8 @@ func (b *RouteInspectorBridge) Register(routeID route.ID, instance inspector.Ins
 	return nil
 }
 
-func (b *RouteInspectorBridge) FindInspector(routeID route.ID) (inspector.Inspector, error) {
-	assignment, err := b.repo.Get(routeID)
+func (b *RouteInspectorBridge) FindInspector(ctx context.Context, routeID route.ID) (inspector.Inspector, error) {
+	assignment, err := b.repo.Get(ctx, routeID)
 	if err != nil {
 		return nil, fmt.Errorf("route inspector bridge: failed to get route assignment: %w", err)
 	}
@@ -70,8 +71,8 @@ func (b *RouteInspectorBridge) FindInspector(routeID route.ID) (inspector.Inspec
 	return object, nil
 }
 
-func (b *RouteInspectorBridge) DeleteInspector(routeID route.ID) error {
-	err := b.repo.Delete(routeID)
+func (b *RouteInspectorBridge) DeleteInspector(ctx context.Context, routeID route.ID) error {
+	err := b.repo.Delete(ctx, routeID)
 	if err != nil {
 		return fmt.Errorf("route inspector bridge: failed to delete route assignment: %w", err)
 	}

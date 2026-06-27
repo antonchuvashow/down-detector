@@ -1,6 +1,7 @@
 package ping
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -20,7 +21,7 @@ func NewInspector(config InspectorConfig) *Inspector {
 	}
 }
 
-func (i *Inspector) Inspect(route route.Route) (inspector.Result, error) {
+func (i *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.Result, error) {
 	pinger, err := probing.NewPinger(route.URL.Hostname())
 	if err != nil {
 		return inspector.Result{}, fmt.Errorf("ping inspector: failed to create pinger: %w", err)
@@ -36,7 +37,7 @@ func (i *Inspector) Inspect(route route.Route) (inspector.Result, error) {
 	}
 
 	start := time.Now()
-	err = pinger.Run()
+	err = pinger.RunWithContext(ctx)
 	if err != nil {
 		return inspector.Result{}, fmt.Errorf("ping inspector: failed to run pinger: %w", err)
 	}

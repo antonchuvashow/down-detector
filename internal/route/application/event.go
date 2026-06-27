@@ -1,6 +1,10 @@
 package routeapp
 
-import "detector/internal/route/domain"
+import (
+	"context"
+
+	"detector/internal/route/domain"
+)
 
 type EventType string
 
@@ -14,4 +18,5 @@ type Event struct {
 	Type    EventType
 	RouteID route.ID
 	Route   *route.Route
+	Ctx     context.Context
 }

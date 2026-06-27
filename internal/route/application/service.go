@@ -1,6 +1,7 @@
 package routeapp
 
 import (
+	"context"
 	"fmt"
 
 	"detector/internal/route/application/dto"
@@ -14,19 +15,20 @@ type Service struct {
 	eventCh chan<- Event
 }
 
-func NewService(repo Repository, eventCh chan<- Event) *Service {
-	return &Service{repo: repo, eventCh: eventCh}
+func NewService(repo Repository) (*Service, chan Event) {
+	eventCh := make(chan Event)
+	return &Service{repo: repo, eventCh: eventCh}, eventCh
 }
 
-func (s *Service) GetAllRoutes() ([]route.Route, error) {
-	return s.repo.GetAllRoutes()
+func (s *Service) GetAllRoutes(ctx context.Context) ([]route.Route, error) {
+	return s.repo.GetAllRoutes(ctx)
 }
 
-func (s *Service) Get(id route.ID) (route.Route, error) {
-	return s.repo.Get(id)
+func (s *Service) Get(ctx context.Context, id route.ID) (route.Route, error) {
+	return s.repo.Get(ctx, id)
 }
 
-func (s *Service) Add(routeCommand routedto.AddCommand) (route.Route, error) {
+func (s *Service) Add(ctx context.Context, routeCommand routedto.AddCommand) (route.Route, error) {
 	id, err := newRouteID()
 	if err != nil {
 		return route.Route{}, fmt.Errorf("could not generate RouteID: %w", err)
@@ -37,32 +39,32 @@ func (s *Service) Add(routeCommand routedto.AddCommand) (route.Route, error) {
 		URL: routeCommand.URL,
 	}
 
-	err = s.repo.Add(r)
+	err = s.repo.Add(ctx, r)
 	if err != nil {
 		return route.Route{}, err
 	}
 
-	s.eventCh <- Event{Type: EventTypeCreate, Route: &r, RouteID: id}
+	s.eventCh <- Event{Type: EventTypeCreate, Route: &r, RouteID: id, Ctx: ctx}
 	return r, nil
 }
 
-func (s *Service) Update(route route.Route) error {
-	err := s.repo.Update(route)
+func (s *Service) Update(ctx context.Context, route route.Route) error {
+	err := s.repo.Update(ctx, route)
 	if err != nil {
 		return err
 	}
 
-	s.eventCh <- Event{Type: EventTypeUpdate, Route: &route, RouteID: route.ID}
+	s.eventCh <- Event{Type: EventTypeUpdate, Route: &route, RouteID: route.ID, Ctx: ctx}
 	return nil
 }
 
-func (s *Service) Delete(id route.ID) error {
-	err := s.repo.Delete(id)
+func (s *Service) Delete(ctx context.Context, id route.ID) error {
+	err := s.repo.Delete(ctx, id)
 	if err != nil {
 		return err
 	}
 
-	s.eventCh <- Event{Type: EventTypeDelete, Route: nil, RouteID: id}
+	s.eventCh <- Event{Type: EventTypeDelete, Route: nil, RouteID: id, Ctx: ctx}
 	return nil
 }
 

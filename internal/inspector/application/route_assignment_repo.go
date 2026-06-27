@@ -1,12 +1,14 @@
 package inspectorapp
 
 import (
+	"context"
+
 	"detector/internal/inspector/application/dto"
 	"detector/internal/route/domain"
 )
 
 type RouteAssignmentRepository interface {
-	Save(routeAssignment inspectordto.RouteAssignment) error
-	Get(routeID route.ID) (*inspectordto.RouteAssignment, error)
-	Delete(routeID route.ID) error
+	Save(ctx context.Context, routeAssignment inspectordto.RouteAssignment) error
+	Get(ctx context.Context, routeID route.ID) (*inspectordto.RouteAssignment, error)
+	Delete(ctx context.Context, routeID route.ID) error
 }

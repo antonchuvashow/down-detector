@@ -28,10 +28,7 @@ func NewRepository(db *sql.DB) *Repository {
 	}
 }
 
-func (r *Repository) GetAllRoutes() ([]route.Route, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) GetAllRoutes(ctx context.Context) ([]route.Route, error) {
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT id, url
 		FROM routes
@@ -60,10 +57,7 @@ func (r *Repository) GetAllRoutes() ([]route.Route, error) {
 	return routes, nil
 }
 
-func (r *Repository) Get(id route.ID) (route.Route, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Get(ctx context.Context, id route.ID) (route.Route, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT id, url
 		FROM routes
@@ -81,10 +75,7 @@ func (r *Repository) Get(id route.ID) (route.Route, error) {
 	return scannedRoute, nil
 }
 
-func (r *Repository) Add(route route.Route) error {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Add(ctx context.Context, route route.Route) error {
 	_, err := r.db.ExecContext(ctx, `
 		INSERT INTO routes 
 		    (id, url)
@@ -102,10 +93,7 @@ func (r *Repository) Add(route route.Route) error {
 	return nil
 }
 
-func (r *Repository) Update(route route.Route) error {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Update(ctx context.Context, route route.Route) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE routes
 		SET 
@@ -130,10 +118,7 @@ func (r *Repository) Update(route route.Route) error {
 	return nil
 }
 
-func (r *Repository) Delete(id route.ID) error {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Delete(ctx context.Context, id route.ID) error {
 	result, err := r.db.ExecContext(ctx, `
 		DELETE FROM routes
 		WHERE id = $1
@@ -155,10 +140,7 @@ func (r *Repository) Delete(id route.ID) error {
 	return nil
 }
 
-func (r *Repository) Search(path url.URL) ([]route.Route, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Search(ctx context.Context, path url.URL) ([]route.Route, error) {
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT id, url FROM routes
 		WHERE url = $1`, path.String())

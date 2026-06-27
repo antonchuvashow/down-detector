@@ -25,32 +25,40 @@ func NewEventListener(conn clickhouse.Conn, logger *zap.Logger, eventCh <-chan r
 	}
 }
 
-func (l *EventListener) Listen() {
-	for event := range l.eventCh {
-		var err error
-		switch event.Type {
-		case routeapp.EventTypeCreate:
-			err = l.Add(event.Route)
-		case routeapp.EventTypeUpdate:
-			err = l.Update(event.Route)
-		case routeapp.EventTypeDelete:
-			err = l.Delete(event.RouteID)
-		}
-		if err != nil {
-			l.logger.Error("error adding route", zap.Error(err))
+func (l *EventListener) Listen(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case event, ok := <-l.eventCh:
+			if !ok {
+				return
+			}
+
+			var err error
+			switch event.Type {
+			case routeapp.EventTypeCreate:
+				err = l.Add(event.Ctx, event.Route)
+			case routeapp.EventTypeUpdate:
+				err = l.Update(event.Ctx, event.Route)
+			case routeapp.EventTypeDelete:
+				err = l.Delete(event.Ctx, event.RouteID)
+			}
+			if err != nil {
+				l.logger.Error("error adding route", zap.Error(err))
+			}
 		}
 	}
 }
 
-func (l *EventListener) Add(rt *route.Route) error {
+func (l *EventListener) Add(ctx context.Context, rt *route.Route) error {
 	const query = `
         INSERT INTO routes
             (id, url) 
         VALUES
             (?, ?)`
 
-	// TODO: context is not passed!
-	err := l.conn.Exec(context.Background(), query,
+	err := l.conn.Exec(ctx, query,
 		rt.ID,
 		rt.URL.String(),
 	)
@@ -71,11 +79,10 @@ func (l *EventListener) Add(rt *route.Route) error {
 	return nil
 }
 
-func (l *EventListener) Update(rt *route.Route) error {
+func (l *EventListener) Update(ctx context.Context, rt *route.Route) error {
 	const query = `UPDATE routes set url = ? WHERE id = ?`
 
-	// TODO: context is not passed!
-	err := l.conn.Exec(context.Background(), query,
+	err := l.conn.Exec(ctx, query,
 		rt.URL.String(),
 		rt.ID,
 	)
@@ -96,11 +103,10 @@ func (l *EventListener) Update(rt *route.Route) error {
 	return nil
 }
 
-func (l *EventListener) Delete(rtID route.ID) error {
+func (l *EventListener) Delete(ctx context.Context, rtID route.ID) error {
 	const query = `DELETE FROM routes WHERE id = ?`
 
-	// TODO: context is not passed!
-	err := l.conn.Exec(context.Background(), query,
+	err := l.conn.Exec(ctx, query,
 		rtID,
 	)
 	if err != nil {

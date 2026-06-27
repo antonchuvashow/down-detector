@@ -62,7 +62,7 @@ func (h *Handler) Submit(c *gin.Context) {
 		},
 	}
 
-	if err := h.service.SubmitUserReport(r); err != nil {
+	if err := h.service.SubmitUserReport(c, r); err != nil {
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: err.Error()})
 		return
 	}

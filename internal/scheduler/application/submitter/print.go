@@ -1,6 +1,8 @@
 package submitter
 
 import (
+	"context"
+
 	"go.uber.org/zap"
 
 	"detector/internal/inspector/domain"
@@ -17,7 +19,7 @@ func NewPrintSubmitter(logger *zap.Logger) *PrintSubmitter {
 	}
 }
 
-func (p *PrintSubmitter) Submit(result inspector.Result, _ route.ID) error {
+func (p *PrintSubmitter) Submit(ctx context.Context, result inspector.Result, routeID route.ID) error {
 	p.logger.Info("Inspection result", zap.Any("result", result))
 	return nil
 }

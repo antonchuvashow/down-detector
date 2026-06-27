@@ -23,15 +23,14 @@ func NewRepository(conn clickhouse.Conn, logger *zap.Logger) *Repository {
 	}
 }
 
-func (r *Repository) Save(rp report.Report) error {
+func (r *Repository) Save(ctx context.Context, rp report.Report) error {
 	const query = `
         INSERT INTO reports
             (time, route_id, success, error_types, latency_ms, source, latitude, longitude, ip, platform)
         VALUES
             (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
-	// TODO: context is not passed!
-	err := r.conn.Exec(context.Background(), query,
+	err := r.conn.Exec(ctx, query,
 		rp.Time.UTC().Truncate(time.Millisecond),
 		rp.RouteID,
 		rp.Success,

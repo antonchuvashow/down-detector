@@ -30,7 +30,7 @@ func (h *Handler) RegisterInspectors(r *gin.RouterGroup) {
 
 func (h *Handler) Get(c *gin.Context) {
 	routeId := c.Param("id")
-	inspectorInstance, err := h.bridge.FindInspector(route.ID(routeId))
+	inspectorInstance, err := h.bridge.FindInspector(c, route.ID(routeId))
 	if err != nil {
 		if _, ok := errors.AsType[*inspectorapp.ErrNotFound](err); ok {
 			c.Status(http.StatusNotFound)
@@ -63,7 +63,7 @@ func (h *Handler) CreateOrUpdate(c *gin.Context) {
 		return
 	}
 
-	err = h.bridge.Register(routeId, inspectorInstance)
+	err = h.bridge.Register(c, routeId, inspectorInstance)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, err.Error())
 		return
@@ -74,7 +74,7 @@ func (h *Handler) CreateOrUpdate(c *gin.Context) {
 
 func (h *Handler) Delete(c *gin.Context) {
 	routeId := route.ID(c.Param("id"))
-	err := h.bridge.DeleteInspector(routeId)
+	err := h.bridge.DeleteInspector(c, routeId)
 	if err != nil {
 		if _, ok := errors.AsType[*inspectorapp.ErrNotFound](err); ok {
 			c.Status(http.StatusNotFound)

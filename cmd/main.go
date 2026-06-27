@@ -3,9 +3,12 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
+	nethttp "net/http"
 	"os/signal"
 	"reflect"
 	"syscall"
+	"time"
 
 	"go.uber.org/zap"
 
@@ -33,6 +36,9 @@ import (
 )
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
 	postgresConfig := postgres.ConfigFromEnv()
 	postgresConn, err := postgres.New(postgresConfig)
 	if err != nil {
@@ -42,9 +48,9 @@ func main() {
 	reportSubmitterDescriptor := reportSubmitterDescriptorFromEnv()
 
 	routeRepo := pgroute.NewRepository(postgresConn)
-	eventChannel := make(chan routeapp.Event)
 
-	routeService := routeapp.NewService(routeRepo, eventChannel)
+	// FIXME: not really clear if the function should return the channel
+	routeService, eventChannel := routeapp.NewService(routeRepo)
 	bridge := createBridge(postgresConn)
 
 	logger, _ := zap.NewDevelopment()
@@ -59,7 +65,7 @@ func main() {
 
 	reportsaver := chreport.NewRepository(conn, logger)
 	chrouteListener := chroute.NewEventListener(conn, logger, eventChannel)
-	go chrouteListener.Listen()
+	go chrouteListener.Listen(ctx)
 
 	reportService := reportapp.NewService(processor, reportsaver)
 	printSubmitter := submitter.NewReportSubmitter(reportService, reportSubmitterDescriptor)
@@ -67,7 +73,7 @@ func main() {
 	cronJob := schedulerCronJobFromEnv()
 
 	sch := schedulerapp.NewScheduler(routeService, bridge, printSubmitter, cronJob, logger)
-	err = sch.Start()
+	err = sch.Start(ctx)
 	if err != nil {
 		logger.Error(err.Error())
 	}
@@ -90,23 +96,24 @@ func main() {
 	}
 
 	srv := mygin.NewServer(mygin.ConfigFromEnv(handlers))
-	err = srv.Start()
-	if err != nil {
-		logger.Error(err.Error())
-	}
-	defer srv.Shutdown()
-
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
+	go func() {
+		if err := srv.Start(); err != nil && !errors.Is(err, nethttp.ErrServerClosed) {
+			logger.Error(err.Error())
+		}
+	}()
 
 	<-ctx.Done()
 
-	defer func(sch *schedulerapp.Scheduler) {
-		err := sch.Stop()
-		if err != nil {
-			logger.Error(err.Error())
-		}
-	}(sch)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		logger.Error(err.Error())
+	}
+
+	if err := sch.Stop(); err != nil {
+		logger.Error(err.Error())
+	}
 }
 
 func createBridge(postgresConn *sql.DB) *inspectorapp.RouteInspectorBridge {

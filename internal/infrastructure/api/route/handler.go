@@ -30,7 +30,7 @@ func (h *Handler) RegisterRoutes(r *gin.RouterGroup) {
 }
 
 func (h *Handler) List(c *gin.Context) {
-	routes, err := h.service.GetAllRoutes()
+	routes, err := h.service.GetAllRoutes(c)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: err.Error()})
 		return
@@ -51,7 +51,7 @@ func (h *Handler) Create(c *gin.Context) {
 		return
 	}
 
-	result, err := h.service.Add(req.ToCommand())
+	result, err := h.service.Add(c, req.ToCommand())
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: err.Error()})
 		return
@@ -63,7 +63,7 @@ func (h *Handler) Create(c *gin.Context) {
 func (h *Handler) Get(c *gin.Context) {
 	id := c.Param("id")
 
-	result, err := h.service.Get(route.ID(id))
+	result, err := h.service.Get(c, route.ID(id))
 	if err != nil {
 		statusCode := http.StatusInternalServerError
 		if _, ok := errors.AsType[routeapp.ErrNotFound](err); ok {
@@ -90,7 +90,7 @@ func (h *Handler) Update(c *gin.Context) {
 		return
 	}
 
-	err := h.service.Update(req.ToCommand(id))
+	err := h.service.Update(c, req.ToCommand(id))
 	if err != nil {
 		statusCode := http.StatusInternalServerError
 		if _, ok := errors.AsType[routeapp.ErrNotFound](err); ok {
@@ -106,7 +106,7 @@ func (h *Handler) Update(c *gin.Context) {
 func (h *Handler) Delete(c *gin.Context) {
 	id := c.Param("id")
 
-	if err := h.service.Delete(route.ID(id)); err != nil {
+	if err := h.service.Delete(c, route.ID(id)); err != nil {
 		statusCode := http.StatusInternalServerError
 		if _, ok := errors.AsType[routeapp.ErrNotFound](err); ok {
 			statusCode = http.StatusNotFound

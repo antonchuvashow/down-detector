@@ -1,6 +1,7 @@
 package composite
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -12,7 +13,7 @@ type Inspector struct {
 	config InspectorConfig
 }
 
-func (c *Inspector) Inspect(route route.Route) (inspector.Result, error) {
+func (c *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.Result, error) {
 	result := inspector.Result{
 		Start:  time.Now(),
 		Config: c.config,
@@ -21,7 +22,7 @@ func (c *Inspector) Inspect(route route.Route) (inspector.Result, error) {
 	allResults := ExtraInspectionInfo{make(map[string]inspector.Result)}
 
 	for name, insp := range c.config.Inspectors {
-		partialResult, err := insp.Inspect(route)
+		partialResult, err := insp.Inspect(ctx, route)
 		if err != nil {
 			return inspector.Result{}, fmt.Errorf("error in %s inspector: %w", name, err)
 		}

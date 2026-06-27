@@ -1,6 +1,7 @@
 package submitter
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -25,7 +26,7 @@ func NewReportSubmitter(reportService *reportapp.Service, descriptor report.Desc
 	}
 }
 
-func (s *ReportSubmitter) Submit(result inspector.Result, routeID route.ID) error {
+func (s *ReportSubmitter) Submit(ctx context.Context, result inspector.Result, routeID route.ID) error {
 	collectedErrors := make(map[report.ErrorType]struct{})
 	var latency time.Duration
 	collectErrorsAndLatency(result, collectedErrors, &latency)
@@ -41,7 +42,7 @@ func (s *ReportSubmitter) Submit(result inspector.Result, routeID route.ID) erro
 		},
 	}
 
-	err := s.reportService.SubmitUserReport(r)
+	err := s.reportService.SubmitUserReport(ctx, r)
 	if err != nil {
 		return fmt.Errorf("submit user r: %w", err)
 	}

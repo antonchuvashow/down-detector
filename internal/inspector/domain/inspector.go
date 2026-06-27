@@ -1,9 +1,11 @@
 package inspector
 
 import (
+	"context"
+
 	"detector/internal/route/domain"
 )
 
 type Inspector interface {
-	Inspect(route.Route) (Result, error)
+	Inspect(context.Context, route.Route) (Result, error)
 }

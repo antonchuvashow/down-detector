@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -20,9 +21,9 @@ func NewInspector(config InspectorConfig) *Inspector {
 	return &Inspector{config: config}
 }
 
-func (h *Inspector) Inspect(route route.Route) (inspector.Result, error) {
+func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.Result, error) {
 	client := http.Client{Timeout: *h.config.Timeout}
-	req, err := http.NewRequest(*h.config.Method, route.URL.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, *h.config.Method, route.URL.String(), nil)
 	if err != nil {
 		return inspector.Result{}, fmt.Errorf("http inspector: unable to create http request: %w", err)
 	}

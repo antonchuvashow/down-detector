@@ -63,7 +63,7 @@ docker compose up -d down-detector
 
 # TODO
 
-- [ ] Contexts please
+- [x] Contexts please
 - [ ] Workers for routes
 - [ ] Errors should not be sent into the outer space from api
 - [ ] Make Service Transactional Again

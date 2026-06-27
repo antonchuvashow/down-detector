@@ -27,10 +27,7 @@ func NewRepository(db *sql.DB) *Repository {
 	}
 }
 
-func (r *Repository) Save(routeAssignment inspectordto.RouteAssignment) error {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Save(ctx context.Context, routeAssignment inspectordto.RouteAssignment) error {
 	_, err := r.db.ExecContext(ctx, `
 		INSERT INTO route_methods 
 		    (route_id, factory_key, serialized_config)
@@ -50,10 +47,7 @@ func (r *Repository) Save(routeAssignment inspectordto.RouteAssignment) error {
 	return nil
 }
 
-func (r *Repository) Get(routeID route.ID) (*inspectordto.RouteAssignment, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Get(ctx context.Context, routeID route.ID) (*inspectordto.RouteAssignment, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT route_id, factory_key, serialized_config
 		FROM route_methods
@@ -71,10 +65,7 @@ func (r *Repository) Get(routeID route.ID) (*inspectordto.RouteAssignment, error
 	return &routeAssignment, nil
 }
 
-func (r *Repository) Delete(routeID route.ID) error {
-	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
-	defer cancel()
-
+func (r *Repository) Delete(ctx context.Context, routeID route.ID) error {
 	row := r.db.QueryRowContext(ctx, `SELECT exists(SELECT 1 FROM route_methods WHERE route_id = $1)`, string(routeID))
 	var exists bool
 	err := row.Scan(&exists)

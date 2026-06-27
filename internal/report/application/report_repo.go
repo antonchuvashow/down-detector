@@ -1,7 +1,11 @@
 package reportapp
 
-import "detector/internal/report/domain"
+import (
+	"context"
+
+	"detector/internal/report/domain"
+)
 
 type Saver interface {
-	Save(report report.Report) error
+	Save(ctx context.Context, report report.Report) error
 }
