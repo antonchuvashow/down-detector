@@ -60,6 +60,7 @@ func (h *Handler) Submit(c *gin.Context) {
 		Summary: report.Summary{
 			Latency: time.Duration(req.LatencyMs) * time.Millisecond,
 		},
+		Result: nil,
 	}
 
 	if err := h.service.SubmitUserReport(c, r); err != nil {

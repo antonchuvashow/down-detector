@@ -47,12 +47,12 @@ func (i *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 		Status: i.determineStatus(stats),
 		Start:  start,
 		End:    time.Now(),
-		Config: i.config,
-		Extra: ExtraInspectionInfo{
+		Extra: &ExtraInspectionInfo{
 			PacketLoss: stats.PacketLoss,
 			MinRtt:     stats.MinRtt,
 			AvgRtt:     stats.AvgRtt,
 			MaxRtt:     stats.MaxRtt,
+			Config:     i.config,
 		},
 	}, nil
 }

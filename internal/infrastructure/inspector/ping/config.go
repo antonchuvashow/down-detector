@@ -1,12 +1,35 @@
 package ping
 
-import "time"
+import (
+	"time"
+
+	inspector "detector/internal/inspector/domain"
+)
+
+type ExtraInfoVisitor interface {
+	inspector.ExtraInfoVisitor
+	VisitPingExtra(*ExtraInspectionInfo) error
+}
 
 type ExtraInspectionInfo struct {
 	PacketLoss float64
 	MinRtt     time.Duration
 	AvgRtt     time.Duration
 	MaxRtt     time.Duration
+	Config     InspectorConfig
+}
+
+func (e *ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor) error {
+	switch t := visitor.(type) {
+	case ExtraInfoVisitor:
+		err := t.VisitPingExtra(e)
+		if err != nil {
+			return err
+		}
+		return nil
+	default:
+		return inspector.ErrVisitorNotFound
+	}
 }
 
 type InspectorConfig struct {

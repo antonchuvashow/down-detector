@@ -3,11 +3,32 @@ package http
 import (
 	"net/http"
 	"time"
+
+	inspector "detector/internal/inspector/domain"
 )
+
+type ExtraInfoVisitor interface {
+	inspector.ExtraInfoVisitor
+	VisitHttpExtra(*ExtraInspectionInfo) error
+}
 
 type ExtraInspectionInfo struct {
 	IsTimeout  bool
 	StatusCode int
+	Config     InspectorConfig
+}
+
+func (e *ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor) error {
+	switch t := visitor.(type) {
+	case ExtraInfoVisitor:
+		err := t.VisitHttpExtra(e)
+		if err != nil {
+			return err
+		}
+		return nil
+	default:
+		return inspector.ErrVisitorNotFound
+	}
 }
 
 type InspectorConfig struct {

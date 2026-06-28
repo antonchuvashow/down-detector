@@ -1,11 +1,18 @@
 package inspector
 
 import (
+	"fmt"
 	"time"
 )
 
 type ResultStatus string
-type ResultExtraInfo any
+
+type ExtraInfoVisitor any
+type ResultExtraInfo interface {
+	Accept(ExtraInfoVisitor) error
+}
+
+var ErrVisitorNotFound = fmt.Errorf("visitor not found")
 
 const (
 	ResultStatusSuccess ResultStatus = "success"
@@ -16,6 +23,5 @@ type Result struct {
 	Status ResultStatus
 	Start  time.Time
 	End    time.Time
-	Config Config
 	Extra  ResultExtraInfo
 }

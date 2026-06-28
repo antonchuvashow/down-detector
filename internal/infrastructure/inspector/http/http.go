@@ -40,10 +40,10 @@ func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 			Status: inspector.ResultStatusError,
 			Start:  start,
 			End:    time.Now(),
-			Config: h.config,
-			Extra: ExtraInspectionInfo{
+			Extra: &ExtraInspectionInfo{
 				IsTimeout:  true,
 				StatusCode: -1,
+				Config:     h.config,
 			},
 		}
 		return res, nil
@@ -55,10 +55,10 @@ func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 			Status: inspector.ResultStatusError,
 			Start:  start,
 			End:    time.Now(),
-			Config: h.config,
-			Extra: ExtraInspectionInfo{
+			Extra: &ExtraInspectionInfo{
 				IsTimeout:  false,
 				StatusCode: resp.StatusCode,
+				Config:     h.config,
 			},
 		}
 		return res, nil
@@ -68,10 +68,10 @@ func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 		Status: inspector.ResultStatusSuccess,
 		Start:  start,
 		End:    time.Now(),
-		Config: h.config,
-		Extra: ExtraInspectionInfo{
+		Extra: &ExtraInspectionInfo{
 			IsTimeout:  false,
 			StatusCode: resp.StatusCode,
+			Config:     h.config,
 		},
 	}
 	return res, nil

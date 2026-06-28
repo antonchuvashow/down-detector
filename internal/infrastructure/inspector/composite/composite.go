@@ -16,10 +16,9 @@ type Inspector struct {
 func (c *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.Result, error) {
 	result := inspector.Result{
 		Start:  time.Now(),
-		Config: c.config,
 		Status: inspector.ResultStatusSuccess,
 	}
-	allResults := ExtraInspectionInfo{make(map[string]inspector.Result)}
+	allResults := &ExtraInspectionInfo{make(map[string]inspector.Result), c.config}
 
 	for name, insp := range c.config.Inspectors {
 		partialResult, err := insp.Inspect(ctx, route)
