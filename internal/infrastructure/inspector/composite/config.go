@@ -6,7 +6,7 @@ import (
 
 type ExtraInfoVisitor interface {
 	inspector.ExtraInfoVisitor
-	VisitCompositeExtra(*ExtraInspectionInfo) error
+	VisitCompositeExtra(ExtraInspectionInfo, inspector.Result) error
 }
 
 type ExtraInspectionInfo struct {
@@ -14,10 +14,10 @@ type ExtraInspectionInfo struct {
 	Config  InspectorConfig
 }
 
-func (e *ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor) error {
+func (e ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor, result inspector.Result) error {
 	switch t := visitor.(type) {
 	case ExtraInfoVisitor:
-		err := t.VisitCompositeExtra(e)
+		err := t.VisitCompositeExtra(e, result)
 		if err != nil {
 			return err
 		}

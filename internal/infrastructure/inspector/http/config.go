@@ -9,19 +9,20 @@ import (
 
 type ExtraInfoVisitor interface {
 	inspector.ExtraInfoVisitor
-	VisitHttpExtra(*ExtraInspectionInfo) error
+	VisitHttpExtra(ExtraInspectionInfo, inspector.Result) error
 }
 
 type ExtraInspectionInfo struct {
 	IsTimeout  bool
 	StatusCode int
+	Duration   time.Duration
 	Config     InspectorConfig
 }
 
-func (e *ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor) error {
+func (e ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor, result inspector.Result) error {
 	switch t := visitor.(type) {
 	case ExtraInfoVisitor:
-		err := t.VisitHttpExtra(e)
+		err := t.VisitHttpExtra(e, result)
 		if err != nil {
 			return err
 		}

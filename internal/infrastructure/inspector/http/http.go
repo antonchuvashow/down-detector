@@ -43,6 +43,7 @@ func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 			Extra: &ExtraInspectionInfo{
 				IsTimeout:  true,
 				StatusCode: -1,
+				Duration:   time.Since(start),
 				Config:     h.config,
 			},
 		}
@@ -58,6 +59,7 @@ func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 			Extra: &ExtraInspectionInfo{
 				IsTimeout:  false,
 				StatusCode: resp.StatusCode,
+				Duration:   time.Since(start),
 				Config:     h.config,
 			},
 		}
@@ -71,6 +73,7 @@ func (h *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 		Extra: &ExtraInspectionInfo{
 			IsTimeout:  false,
 			StatusCode: resp.StatusCode,
+			Duration:   time.Since(start),
 			Config:     h.config,
 		},
 	}

@@ -9,7 +9,7 @@ type ResultStatus string
 
 type ExtraInfoVisitor any
 type ResultExtraInfo interface {
-	Accept(ExtraInfoVisitor) error
+	Accept(ExtraInfoVisitor, Result) error
 }
 
 var ErrVisitorNotFound = fmt.Errorf("visitor not found")
