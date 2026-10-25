@@ -77,5 +77,8 @@ func (c *InspectorFactory) Unmarshal(registry *inspector.FactoryRegistry, data i
 		config.Inspectors[name] = instance
 	}
 
+	if err := config.Validate(); err != nil {
+		return nil, fmt.Errorf("composite inspector factory: %w", err)
+	}
 	return NewInspector(config), nil
 }

@@ -61,6 +61,31 @@ docker compose up -d down-detector
 | `RBAC_ENCRYPTION_KEY` | required | chouse-ui RBAC encryption key. |
 | `RBAC_ENCRYPTION_SALT` | required | chouse-ui RBAC encryption salt. |
 
+## Inspector configuration and validation
+
+Omitted inspector fields use these defaults (also when loading stored configurations):
+
+| Inspector | Defaults |
+| --- | --- |
+| HTTP | `HEAD`, timeout 1 second, expected status codes `200` and `204`. |
+| Ping | 5 packets, interval 1 second, timeout 5 seconds, minimum successful-packet fraction `1.0`. |
+
+Explicit timeouts, intervals and packet counts must be positive. Ping `threshold` is a fraction from `0` to `1` (for example, `0.8` permits up to 20% packet loss). HTTP methods and headers must be valid, and `expected_codes` must contain at least one status code from `100` to `599`. Composite inspectors must contain named inspectors with valid configurations. Invalid API configurations return HTTP `400`.
+
+Route URLs must be absolute `http` or `https` URLs with a hostname. User reports require a UUID `route_id`, known error types and platform, valid latitude/longitude and non-negative latency. The public report endpoint accepts only the `user` source.
+
+HTTP transport failures, including DNS errors, refused connections and request timeouts, produce unsuccessful inspection reports. Parent-context cancellation is an execution error, not evidence of a service outage.
+
+## Development checks
+
+```bash
+go test -race ./...
+go vet ./...
+go build -o /tmp/down-detector ./cmd
+```
+
+GitHub Actions runs formatting, vet, race tests, and binary/container builds on `feature/**` pushes and pull requests. Publishing an image from `main` requires these checks to pass. Publishing an image does not itself update the server.
+
 # TODO
 
 - [x] Contexts please

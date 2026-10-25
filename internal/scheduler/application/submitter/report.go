@@ -23,6 +23,9 @@ func NewReportSubmitter(reportService *reportapp.Service, descriptor report.Desc
 }
 
 func (s *ReportSubmitter) Submit(ctx context.Context, result inspector.Result, routeID route.ID) error {
+	if result.Extra == nil {
+		return fmt.Errorf("report submitter: missing inspection details")
+	}
 	visitor := NewSummaryExtractorVisitor()
 	err := result.Extra.Accept(visitor, result)
 	if err != nil {
@@ -39,9 +42,9 @@ func (s *ReportSubmitter) Submit(ctx context.Context, result inspector.Result, r
 		Result:     &result,
 	}
 
-	err = s.reportService.SubmitUserReport(ctx, r)
+	err = s.reportService.SubmitInspectorReport(ctx, r, result)
 	if err != nil {
-		return fmt.Errorf("submit user r: %w", err)
+		return fmt.Errorf("submit inspector report: %w", err)
 	}
 	return nil
 }

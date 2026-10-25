@@ -2,6 +2,8 @@ package composite
 
 import (
 	"detector/internal/inspector/domain"
+	"fmt"
+	"strings"
 )
 
 type ExtraInfoVisitor interface {
@@ -29,4 +31,16 @@ func (e ExtraInspectionInfo) Accept(visitor inspector.ExtraInfoVisitor, result i
 
 type InspectorConfig struct {
 	Inspectors map[string]inspector.Inspector
+}
+
+func (c InspectorConfig) Validate() error {
+	if len(c.Inspectors) == 0 {
+		return fmt.Errorf("composite must contain at least one inspector")
+	}
+	for name, child := range c.Inspectors {
+		if strings.TrimSpace(name) == "" || child == nil {
+			return fmt.Errorf("composite inspectors must have a name and an instance")
+		}
+	}
+	return nil
 }

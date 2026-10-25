@@ -15,19 +15,27 @@ func InspectorToDomain(model Inspector) (inspector.Inspector, error) {
 	switch model.Type {
 	case "ping":
 		cfg, ok := model.Config.(*PingConfig)
-		if !ok {
+		if !ok || cfg == nil {
 			return nil, fmt.Errorf("api inspector: invalid ping config")
 		}
-		instance = pingConfigToDomainInspector(*cfg)
+		pingInspector := pingConfigToDomainInspector(*cfg)
+		if err := pingInspector.Config().Validate(); err != nil {
+			return nil, err
+		}
+		instance = pingInspector
 	case "http":
 		cfg, ok := model.Config.(*HttpConfig)
-		if !ok {
+		if !ok || cfg == nil {
 			return nil, fmt.Errorf("api inspector: invalid http config")
 		}
-		instance = httpConfigToDomainInspector(*cfg)
+		httpInspector := httpConfigToDomainInspector(*cfg)
+		if err := httpInspector.Config().Validate(); err != nil {
+			return nil, err
+		}
+		instance = httpInspector
 	case "composite":
 		cfg, ok := model.Config.(*CompositeConfig)
-		if !ok {
+		if !ok || cfg == nil {
 			return nil, fmt.Errorf("api inspector: invalid composite config")
 		}
 
@@ -36,6 +44,8 @@ func InspectorToDomain(model Inspector) (inspector.Inspector, error) {
 		if err != nil {
 			return nil, fmt.Errorf("api inspector: composite mapping failed: %w", err)
 		}
+	default:
+		return nil, fmt.Errorf("api inspector: unknown inspector type %q", model.Type)
 	}
 
 	return instance, nil
@@ -132,6 +142,9 @@ func compositeConfigToDomainInspector(model CompositeConfig) (*composite.Inspect
 	}
 	cfg := composite.InspectorConfig{
 		Inspectors: inspectors,
+	}
+	if err := cfg.Validate(); err != nil {
+		return nil, err
 	}
 	return composite.NewInspector(cfg), nil
 }

@@ -59,7 +59,7 @@ func (h *Handler) CreateOrUpdate(c *gin.Context) {
 
 	inspectorInstance, err := InspectorToDomain(createRequest.Inspector)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, err.Error())
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

@@ -58,7 +58,7 @@ func (h *Handler) Submit(c *gin.Context) {
 			Longitude: req.Longitude,
 		},
 		Summary: report.Summary{
-			Latency: time.Duration(req.LatencyMs) * time.Millisecond,
+			Latency: time.Duration(req.LatencyMs * float64(time.Millisecond)),
 		},
 		Result: nil,
 	}

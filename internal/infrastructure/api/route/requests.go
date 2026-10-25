@@ -13,13 +13,7 @@ type CreateRequest struct {
 }
 
 func (r CreateRequest) Validate() error {
-	if r.URL == "" {
-		return fmt.Errorf("url is required")
-	}
-	if _, err := url.Parse(r.URL); err != nil {
-		return fmt.Errorf("invalid url format")
-	}
-	return nil
+	return validateURL(r.URL)
 }
 
 func (r CreateRequest) ToCommand() routedto.AddCommand {
@@ -32,11 +26,16 @@ type UpdateRequest struct {
 }
 
 func (r UpdateRequest) Validate() error {
-	if r.URL == "" {
+	return validateURL(r.URL)
+}
+
+func validateURL(raw string) error {
+	if raw == "" {
 		return fmt.Errorf("url is required")
 	}
-	if _, err := url.Parse(r.URL); err != nil {
-		return fmt.Errorf("invalid url format")
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
+		return fmt.Errorf("url must be an absolute http or https URL with a hostname")
 	}
 	return nil
 }

@@ -54,10 +54,17 @@ func (h *InspectorFactory) Unmarshal(_ *inspector.FactoryRegistry, data inspecto
 		ExpectedCodes: sliceToSet(configJSON.ExpectedCodes),
 	}
 
-	return NewInspector(config), nil
+	instance := NewInspector(config)
+	if err := instance.config.Validate(); err != nil {
+		return nil, fmt.Errorf("http inspector factory: %w", err)
+	}
+	return instance, nil
 }
 
 func sliceToSet(values []int) map[int]struct{} {
+	if values == nil {
+		return nil
+	}
 	set := make(map[int]struct{}, len(values))
 	for _, value := range values {
 		set[value] = struct{}{}

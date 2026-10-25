@@ -14,6 +14,9 @@ type Inspector struct {
 }
 
 func (c *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.Result, error) {
+	if err := c.config.Validate(); err != nil {
+		return inspector.Result{}, err
+	}
 	result := inspector.Result{
 		Start:  time.Now(),
 		Status: inspector.ResultStatusSuccess,
@@ -21,6 +24,9 @@ func (c *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 	allResults := &ExtraInspectionInfo{make(map[string]inspector.Result), c.config}
 
 	for name, insp := range c.config.Inspectors {
+		if err := ctx.Err(); err != nil {
+			return inspector.Result{}, err
+		}
 		partialResult, err := insp.Inspect(ctx, route)
 		if err != nil {
 			return inspector.Result{}, fmt.Errorf("error in %s inspector: %w", name, err)
@@ -31,6 +37,7 @@ func (c *Inspector) Inspect(ctx context.Context, route route.Route) (inspector.R
 		allResults.Results[name] = partialResult
 	}
 	result.Extra = allResults
+	result.End = time.Now()
 
 	return result, nil
 }

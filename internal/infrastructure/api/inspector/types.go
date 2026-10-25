@@ -2,6 +2,8 @@ package apiinspector
 
 import (
 	"encoding/json"
+	"fmt"
+	"math"
 	"net/http"
 	"time"
 )
@@ -15,9 +17,12 @@ func (d *DurationMs) MarshalJSON() ([]byte, error) {
 }
 
 func (d *DurationMs) UnmarshalJSON(data []byte) error {
-	var res int
+	var res int64
 	if err := json.Unmarshal(data, &res); err != nil {
 		return err
+	}
+	if res > math.MaxInt64/int64(time.Millisecond) || res < math.MinInt64/int64(time.Millisecond) {
+		return fmt.Errorf("duration in milliseconds is out of range")
 	}
 
 	*d = DurationMs{time.Duration(res) * time.Millisecond}

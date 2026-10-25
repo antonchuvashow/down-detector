@@ -2,6 +2,11 @@ package apireport
 
 import (
 	"errors"
+	"fmt"
+	"math"
+	"time"
+
+	"github.com/google/uuid"
 
 	"detector/internal/report/domain"
 )
@@ -35,6 +40,33 @@ type SubmitRequest struct {
 func (r *SubmitRequest) Validate() error {
 	if r.RouteID == "" {
 		return errors.New("route_id is required")
+	}
+	if _, err := uuid.Parse(r.RouteID); err != nil {
+		return errors.New("route_id must be a UUID")
+	}
+	if r.Source != "" && r.Source != string(report.SourceTypeUser) {
+		return errors.New("source must be user")
+	}
+	switch report.PlatformType(r.Platform) {
+	case "", report.PlatformTypeUnknown, report.PlatformTypeLinux, report.PlatformTypeWindows, report.PlatformTypeAndroid, report.PlatformTypeIOS:
+	default:
+		return errors.New("invalid platform")
+	}
+	if math.IsNaN(r.Latitude) || math.IsInf(r.Latitude, 0) || r.Latitude < -90 || r.Latitude > 90 {
+		return errors.New("latitude must be between -90 and 90")
+	}
+	if math.IsNaN(r.Longitude) || math.IsInf(r.Longitude, 0) || r.Longitude < -180 || r.Longitude > 180 {
+		return errors.New("longitude must be between -180 and 180")
+	}
+	if math.IsNaN(r.LatencyMs) || math.IsInf(r.LatencyMs, 0) || r.LatencyMs < 0 || r.LatencyMs >= float64(math.MaxInt64)/float64(time.Millisecond) {
+		return errors.New("latency_ms must be non-negative and fit in a duration")
+	}
+	for _, et := range r.ErrorTypes {
+		switch report.ErrorType(et) {
+		case report.ErrorTypeUnknown, report.ErrorTypeServer, report.ErrorTypeNetwork, report.ErrorTypeWebAccess, report.ErrorTypeMobileAccess:
+		default:
+			return fmt.Errorf("invalid error_type: %s", et)
+		}
 	}
 	if !r.Success && len(r.ErrorTypes) == 0 {
 		return errors.New("at least one error_type must be provided when success is false")

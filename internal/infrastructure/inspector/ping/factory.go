@@ -41,5 +41,9 @@ func (p *InspectorFactory) Unmarshal(_ *inspector.FactoryRegistry, data inspecto
 	}
 
 	config := InspectorConfig(configJSON)
-	return NewInspector(config), nil
+	instance := NewInspector(config)
+	if err := instance.config.Validate(); err != nil {
+		return nil, fmt.Errorf("ping inspector factory: %w", err)
+	}
+	return instance, nil
 }
