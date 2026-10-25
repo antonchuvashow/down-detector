@@ -86,16 +86,27 @@ go build -o /tmp/down-detector ./cmd
 
 GitHub Actions runs formatting, vet, race tests, and binary/container builds on `feature/**` pushes and pull requests. Publishing an image from `main` requires these checks to pass. Publishing an image does not itself update the server.
 
-# TODO
+## TODO
 
-- [x] Contexts please
-- [ ] Workers for routes
-- [ ] Errors should not be sent into the outer space from api
-- [ ] Make Service Transactional Again
-- [ ] Logging for each and every apchih
-- [ ] Middlewares
-- [ ] Swagger
-- [ ] Default values handling inside configs 
-- [x] Loading configs from envs
-- [ ] Delete Inspectors after route deletion
-- [ ] Add viper or another config lib
+### Completed
+
+- [x] Pass contexts through scheduler, inspectors and repositories.
+- [x] Load application configuration from environment variables.
+- [x] Apply inspector configuration defaults and validate API and stored configurations.
+- [x] Delete inspector assignments when a route is deleted (`ON DELETE CASCADE` in PostgreSQL).
+- [x] Fix composite summaries, ping packet-loss thresholds and automated report processing.
+- [x] Add regression tests and CI checks before publishing images.
+
+### Next steps (priority order)
+
+- [ ] Standardize API error responses and status codes; log internal errors without exposing their details to clients.
+- [ ] Add structured request logging with request IDs, status codes and durations, plus route IDs in inspection logs.
+- [ ] Add bounded route workers, per-route timeouts and an explicit policy for overlapping scheduler runs.
+- [ ] Make route changes and delivery to the ClickHouse projection reliable: transactional event recording, retries and reconciliation after failures.
+- [ ] Validate application environment configuration at startup; report invalid values instead of silently falling back to defaults.
+- [ ] Implement and configure authentication and CORS middleware according to the intended API access model (only recovery middleware is currently enabled).
+- [ ] Add an OpenAPI/Swagger specification covering requests, responses and errors.
+
+### Optional
+
+- [ ] Consider a configuration library such as Viper only if configuration sources or complexity outgrow the current environment-based setup.
